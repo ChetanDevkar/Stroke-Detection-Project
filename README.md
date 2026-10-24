@@ -159,7 +159,8 @@ http://localhost:8501
 
 ## 👨‍💻 Authors
 
-**Prem Kanade**
+**Prem Kanade **
+**Chetan Devkar**
 
 Sandip Institute of Technology & Research Centre
 
