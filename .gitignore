@@ -22,3 +22,6 @@ venv/
 
 # TensorBoard logs
 logs/
+venv312/
+.env
+__pycache__/
