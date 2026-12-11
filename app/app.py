@@ -18,6 +18,7 @@ Where to edit the common things
 * Page text ....................... the page_*() functions            (section 8)
 """
 
+import base64
 import re
 import time
 from datetime import datetime
@@ -492,6 +493,23 @@ input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-box-shadow:0 0 0 
 }
 </style>
 """
+
+
+def show_image(image, caption=""):
+    """Show an image embedded in the page, so the browser needs no separate media request."""
+    if isinstance(image, (str, Path)):
+        image = Image.open(image)
+    elif not isinstance(image, Image.Image):
+        image = Image.fromarray(np.clip(np.asarray(image), 0, 255).astype(np.uint8))
+    buffer = BytesIO()
+    image.convert("RGB").save(buffer, format="PNG")
+    data = base64.b64encode(buffer.getvalue()).decode("ascii")
+    alt = caption or "Uploaded CT scan"
+    st.markdown(
+        f'<img src="data:image/png;base64,{data}" alt="{alt}" style="width:100%;border-radius:10px">'
+        f'<p style="text-align:center;opacity:.7;font-size:.85rem">{caption}</p>',
+        unsafe_allow_html=True,
+    )
 
 
 def ui(markup):
@@ -1541,7 +1559,7 @@ def page_detect():
     col_img, col_res = st.columns([1, 1.15], gap="large")
     with col_img:
         ui('<div class="panel-t">Uploaded scan</div>')
-        st.image(image, **STRETCH)
+        show_image(image)
         ui(
             f"""<div class="chips">
             <div class="chip">Format <b>{uploaded.type.split('/')[-1].upper()}</b></div>
@@ -1610,9 +1628,12 @@ def page_detect():
     if res["gradcam"] is not None:
         original, heatmap_img, overlay_img = res["gradcam"]
         g1, g2, g3 = st.columns(3)
-        g1.image(original, caption="Original CT scan", **STRETCH)
-        g2.image(heatmap_img, caption="Attention heatmap", **STRETCH)
-        g3.image(overlay_img, caption="AI explanation overlay", **STRETCH)
+        with g1:
+            show_image(original, "Original CT scan")
+        with g2:
+            show_image(heatmap_img, "Attention heatmap")
+        with g3:
+            show_image(overlay_img, "AI explanation overlay")
     else:
         callout(
             "warn",
@@ -1917,7 +1938,7 @@ def page_about():
     )
     if WORKFLOW_IMAGE_PATH.is_file():
         with st.expander("View the full system workflow diagram"):
-            st.image(str(WORKFLOW_IMAGE_PATH), caption="AI-based stroke detection workflow", **STRETCH)
+            show_image(WORKFLOW_IMAGE_PATH, "AI-based stroke detection workflow")
 
     section("Technology stack")
     techs = ["TensorFlow", "Keras", "Streamlit", "NumPy", "Pillow", "Plotly", "OpenCV", "ReportLab", "Grad-CAM"]
